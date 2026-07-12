@@ -1,6 +1,6 @@
 <?php
-    session_start();
-    include "koneksi.php";
+session_start();
+include "koneksi.php";
 ?>
 <!doctype html>
 <html lang="en">
@@ -242,21 +242,27 @@
             </div>
         </form>
         <?php
-        if (isset($_POST['login']))
-        {
+        if (isset($_POST['login'])) {
             $ambil = $db->query("SELECT * FROM tbl_pelanggan WHERE username = '" . $_POST['u'] . "' AND password = '" . $_POST['p'] . "'");
             $yangcocok = $ambil->num_rows;
-            if ($yangcocok == 1)
-            {
+            if ($yangcocok == 1) {
                 $akun = $ambil->fetch_assoc();
                 $_SESSION['pelanggan'] = $akun;
 
                 echo "<script type='text/javascript'>swal('Selamat', 'Anda Berhasil Login', 'success');</script>";
                 echo "<meta http-equiv='refresh' content='1;url=checkout.php'>";
-            }
-            else
-            {
-                echo "<script type='text/javascript'>swal('Login Gagal!', 'Username Dan Password Anda Salah', 'info');</script>";
+            } else {
+                // jika tidak ditemukan di tbl_pelanggan, coba cek di tbl_admin (fallback)
+                $u = mysqli_real_escape_string($db, $_POST['u']);
+                $p = mysqli_real_escape_string($db, $_POST['p']);
+                $ambilAdmin = $db->query("SELECT * FROM tbl_admin WHERE username = '$u' AND password = '$p'");
+                if ($ambilAdmin && $ambilAdmin->num_rows == 1) {
+                    $_SESSION['tbl_admin'] = $ambilAdmin->fetch_assoc();
+                    echo "<script type='text/javascript'>swal('Selamat', 'Login Admin Berhasil', 'success');</script>";
+                    echo "<meta http-equiv='refresh' content='1;url=admin/index.php'>";
+                } else {
+                    echo "<script type='text/javascript'>swal('Login Gagal!', 'Username Dan Password Anda Salah', 'info');</script>";
+                }
             }
         }
         ?>
